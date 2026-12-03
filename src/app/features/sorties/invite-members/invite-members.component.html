@@ -56,17 +56,31 @@
       </button>
     </div>
 
-    @if (placesLeft() !== null && !loading()) {
-      <p class="invite-places" [class.none]="placesLeft() === 0">
-        @if (placesLeft() === 0) {
-          Plus de place libre pour inviter.
-        } @else {
-          {{ placesLeft() }} place{{ placesLeft()! > 1 ? 's' : '' }} libre{{
-            placesLeft()! > 1 ? 's' : ''
-          }}
-          · chaque invité garde sa place jusqu'à sa réponse
-        }
-      </p>
+    @if (placesLeft() === 0 && !loading()) {
+      <p class="invite-places none">Plus de place libre pour inviter.</p>
+    }
+
+    @if (tab() === 'friends' && !loading() && !loadError() && invitableFriends().length) {
+      <label class="select-all" [class.disabled]="notEnoughPlacesForAll()">
+        <input
+          type="checkbox"
+          [checked]="allFriendsSelected()"
+          [indeterminate]="selectedFriends() > 0 && !allFriendsSelected()"
+          [disabled]="notEnoughPlacesForAll() || sending()"
+          (change)="toggleAllFriends()"
+        />
+        <span class="select-all-text">
+          Sélectionner tous mes amis
+          <span class="select-all-count"
+            >{{ selectedFriends() }}/{{ invitableFriends().length }} sélectionné{{
+              selectedFriends() > 1 ? 's' : ''
+            }}</span
+          >
+          @if (notEnoughPlacesForAll()) {
+            <span class="select-all-hint">Pas assez de places pour tous tes amis</span>
+          }
+        </span>
+      </label>
     }
 
     <div class="invite-list" (scroll)="onScroll($event)">

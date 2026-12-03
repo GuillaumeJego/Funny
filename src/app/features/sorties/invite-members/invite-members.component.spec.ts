@@ -32,7 +32,11 @@ describe('InviteMembersComponent', () => {
             getInviteCandidates: async () => ({
               data: {
                 // Alice est à la fois une amie et une personne rencontrée.
-                friends: [person('alice', 'Alice'), person('bob', 'Bob', 'invited')],
+                friends: [
+                  person('alice', 'Alice'),
+                  person('bob', 'Bob', 'invited'),
+                  person('carl', 'Carl'),
+                ],
                 met: [person('alice', 'Alice'), person('zoe', 'Zoé'), person('max', 'Max')],
                 placesLeft,
               },
@@ -95,6 +99,37 @@ describe('InviteMembersComponent', () => {
     component.toggle(find(component.met(), 'zoe'));
     expect(component.canSelect(find(component.met(), 'max'))).toBe(false);
     expect(component.placesLeft()).toBe(0);
+  });
+
+  it('« Sélectionner tous mes amis » coche et décoche les amis invitables', async () => {
+    await setup();
+    component.toggleAllFriends();
+    expect([...component.selected()].sort()).toEqual(['alice', 'carl']);
+    expect(component.allFriendsSelected()).toBe(true);
+    // On en retire un : la case se décoche, le compte suit.
+    component.toggle(find(component.friends(), 'carl'));
+    expect(component.allFriendsSelected()).toBe(false);
+    expect(component.selectedFriends()).toBe(1);
+    // On le recoche à la main : la case se recoche.
+    component.toggle(find(component.friends(), 'carl'));
+    expect(component.allFriendsSelected()).toBe(true);
+    component.toggleAllFriends();
+    expect(component.selected().size).toBe(0);
+  });
+
+  it('« tous mes amis » garde les personnes rencontrées déjà cochées', async () => {
+    await setup();
+    component.toggle(find(component.met(), 'zoe'));
+    component.toggleAllFriends();
+    component.toggleAllFriends();
+    expect([...component.selected()]).toEqual(['zoe']);
+  });
+
+  it('« tous mes amis » est grisé s’il manque des places', async () => {
+    await setup(1);
+    expect(component.notEnoughPlacesForAll()).toBe(true);
+    component.toggleAllFriends();
+    expect(component.selected().size).toBe(0);
   });
 
   it('un double clic n’envoie qu’une fois', async () => {

@@ -88,6 +88,28 @@ export class InviteMembersComponent implements OnInit {
     return list.length > 0 && list.every((p) => p.state !== null);
   });
 
+  /** Amis qu'on peut encore inviter (ni invités, ni inscrits). */
+  readonly invitableFriends = computed(() => this.friends().filter((p) => p.state === null));
+
+  /** Amis invitables déjà cochés. */
+  readonly selectedFriends = computed(
+    () => this.invitableFriends().filter((p) => this.selected().has(p.id)).length,
+  );
+
+  /** La case « Sélectionner tous mes amis » est cochée quand chacun d'eux l'est. */
+  readonly allFriendsSelected = computed(() => {
+    const n = this.invitableFriends().length;
+    return n > 0 && this.selectedFriends() === n;
+  });
+
+  /** Pas assez de places pour tous les amis (en plus des autres personnes déjà cochées). */
+  readonly notEnoughPlacesForAll = computed(() => {
+    const places = this.placesAtLoad();
+    if (places === null || this.allFriendsSelected()) return false;
+    const others = this.selected().size - this.selectedFriends();
+    return this.invitableFriends().length + others > places;
+  });
+
   readonly buttonLabel = computed(() => {
     const n = this.selected().size;
     if (n === 0) return this.pickOnly() ? 'Valider' : 'Choisis des personnes';
@@ -149,6 +171,24 @@ export class InviteMembersComponent implements OnInit {
       const next = new Set(set);
       if (next.has(person.id)) next.delete(person.id);
       else next.add(person.id);
+      return next;
+    });
+  }
+
+  /** Coche tous les amis invitables, ou les décoche tous s'ils l'étaient déjà. */
+  toggleAllFriends() {
+    if (this.sending()) return;
+    const all = this.allFriendsSelected();
+    if (!all && this.notEnoughPlacesForAll()) return;
+    this.success.set('');
+    this.sendError.set('');
+    const ids = this.invitableFriends().map((p) => p.id);
+    this.selected.update((set) => {
+      const next = new Set(set);
+      for (const id of ids) {
+        if (all) next.delete(id);
+        else next.add(id);
+      }
       return next;
     });
   }
