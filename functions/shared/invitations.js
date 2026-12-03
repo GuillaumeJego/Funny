@@ -10,6 +10,7 @@ import {
   Role,
   fail,
   isAdmin,
+  listIn,
   notify,
   uniqueId,
   usernameOf,
@@ -17,6 +18,13 @@ import {
 import { isPremium } from './premium.js';
 import { TAKEN, promoteFromWaitingList } from './sorties.js';
 import { syncSortieChat } from './conversations.js';
+import {
+  QUOTA_MESSAGE,
+  QUOTA_REASON,
+  checkCelibQuota,
+  overCelibQuota,
+  usersAtCelibQuota,
+} from './celibataires.js';
 
 /** Invités au plus par envoi. */
 export const MAX_INVITES = 100;
@@ -92,8 +100,11 @@ export async function inviteMembers(api, { sortie, organizerId, userIds, now = n
   if (ids.length > MAX_INVITES) fail(400, `${MAX_INVITES} invitations au maximum à la fois.`);
   if (new Date(sortie.date).getTime() < now.getTime()) fail(400, 'Cette sortie est déjà passée.');
 
+  // Sortie entre célibataires : un non-abonné qui a déjà sa sortie du mois ne peut pas être invité.
+  const atQuota = await usersAtCelibQuota(api, sortie, ids);
   const fresh = [];
   for (const id of ids) {
+    if (atQuota.has(id)) continue;
     if (!(await api.getRow('profiles', id))) continue;
     if (await blockedBetween(api, organizerId, id)) continue;
     const existing = await api.findRow('inscriptions', [
@@ -103,7 +114,7 @@ export async function inviteMembers(api, { sortie, organizerId, userIds, now = n
     if (existing && existing.status !== 'cancelled') continue;
     fresh.push({ id, existing });
   }
-  // Ignorés : inconnus, bloqués, déjà invités ou inscrits (l'appli les affiche).
+  // Ignorés : inconnus, bloqués, déjà invités ou inscrits, limite du mois atteinte.
   const skipped = ids.filter((id) => !fresh.some((f) => f.id === id));
   if (fresh.length === 0) return { invited: [], skipped };
 
@@ -146,22 +157,10 @@ export async function inviteMembers(api, { sortie, organizerId, userIds, now = n
   return { invited: fresh.map(({ id }) => id), skipped };
 }
 
-/** Lignes dont `attribute` vaut l'une des valeurs (par paquets de 100, la limite d'Appwrite). */
-async function listIn(api, table, attribute, values, queries = []) {
-  const rows = [];
-  const unique = [...new Set(values)];
-  for (let i = 0; i < unique.length; i += 100) {
-    rows.push(
-      ...(await api.listAllRows(table, [
-        Query.equal(attribute, unique.slice(i, i + 100)),
-        ...queries,
-      ])),
-    );
-  }
-  return rows;
-}
-
-/** Ce qu'est un membre pour la sortie : invité, inscrit, en attente, ou libre (null). */
+/**
+ * Ce qu'est un membre pour la sortie : invité, inscrit, en attente, ou libre (null). « limit » :
+ * sortie entre célibataires et sa sortie du mois déjà utilisée (non abonné).
+ */
 const STATE_OF = {
   invited: 'invited',
   pending: 'inscrit',
@@ -237,6 +236,8 @@ export async function inviteCandidates(api, { sortie, organizerId, now = new Dat
       ])
     : [];
   const stateOf = new Map(inscriptions.map((i) => [i.user_id, STATE_OF[i.status] ?? null]));
+  const free = [...profiles.keys()].filter((id) => !stateOf.get(id));
+  for (const id of await usersAtCelibQuota(api, sortie, free)) stateOf.set(id, 'limit');
 
   const people = (ids) =>
     [...new Set(ids)]
@@ -259,9 +260,23 @@ export async function inviteCandidates(api, { sortie, organizerId, now = new Dat
   };
 }
 
-/** L'invité accepte : il devient participant (sa place était déjà gardée). */
+/**
+ * L'invité accepte : il devient participant (sa place était déjà gardée). Sortie entre
+ * célibataires : refusé si un non-abonné a déjà utilisé sa sortie du mois.
+ */
 export async function acceptInvitation(api, { sortie, inscription }) {
+  await checkCelibQuota(api, { sortie, userId: inscription.user_id });
   await api.updateRow('inscriptions', inscription.$id, { status: 'pending' });
+  const over = await overCelibQuota(api, {
+    sortie,
+    userId: inscription.user_id,
+    inscriptionId: inscription.$id,
+  });
+  if (over) {
+    // Une autre inscription est passée au même moment : l'invitation reste en attente.
+    await api.updateRow('inscriptions', inscription.$id, { status: 'invited' });
+    fail(403, QUOTA_MESSAGE, QUOTA_REASON);
+  }
   await syncSortieChat(api, sortie);
   const actor = await usernameOf(api, inscription.user_id);
   await notify(api, [

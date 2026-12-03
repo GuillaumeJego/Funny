@@ -103,6 +103,7 @@ export function cleanSortie(input, now = new Date()) {
     price: Math.round(price * 100) / 100,
     max_participants: places,
     is_premium: sortie.is_premium === true,
+    is_celibataires: sortie.is_celibataires === true,
     image_url: imageUrl,
     image_source: imageSource,
     lat: hasPosition ? lat : null,

@@ -649,3 +649,37 @@
     cursor: pointer;
   }
 }
+
+// ─── Sortie entre célibataires ───────────────────────────
+.toggle-group.celib {
+  .toggle-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+
+    small {
+      font-size: 0.78rem;
+      color: $text-medium;
+    }
+  }
+
+  .toggle input:checked + .slider {
+    background: $celib;
+  }
+
+  &.on {
+    @include celib-frame;
+  }
+}
+
+.btn-subscribe {
+  display: block;
+  margin: 0.6rem auto 0;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: $accent;
+  color: $on-accent;
+  font-weight: 700;
+  cursor: pointer;
+}

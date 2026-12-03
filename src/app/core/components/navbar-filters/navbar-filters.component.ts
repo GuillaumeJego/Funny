@@ -26,7 +26,8 @@ export interface Filters {
   quickPeriod?: string; // 'past' : sorties passées ; sinon, seulement les sorties à venir
   /** 'gratuit' : seulement les sorties gratuites. */
   prix?: string;
-  premium?: boolean;
+  /** Seulement les sorties entre célibataires. */
+  celibataires?: boolean;
 }
 
 /**
@@ -123,7 +124,7 @@ export class NavbarFiltersComponent {
     if (this.filters().ou || this.filters().autour) n++;
     if (this.filters().dateDebut || this.filters().dateFin || this.filters().quickPeriod) n++;
     if (this.filters().prix) n++;
-    if (this.filters().premium) n++;
+    if (this.filters().celibataires) n++;
     return n;
   });
 
@@ -332,7 +333,7 @@ export class NavbarFiltersComponent {
     this.openPanel.set(null);
   }
 
-  // ── Gratuit et Premium : un clic active, un autre désactive ──
+  // ── Gratuit et Célibataires : un clic active, un autre désactive ──
   toggleGratuit() {
     const on = this.filters().prix !== 'gratuit';
     this.filters.set({ ...this.filters(), prix: on ? 'gratuit' : undefined });
@@ -340,8 +341,8 @@ export class NavbarFiltersComponent {
     this.openPanel.set(null);
   }
 
-  togglePremium() {
-    this.filters.set({ ...this.filters(), premium: !this.filters().premium });
+  toggleCelibataires() {
+    this.filters.set({ ...this.filters(), celibataires: !this.filters().celibataires });
     this.emit();
     this.openPanel.set(null);
   }

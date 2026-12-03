@@ -78,13 +78,16 @@ export class SortiesMapComponent implements OnDestroy {
     for (const sortie of sorties) {
       if (sortie.lat == null || sortie.lng == null) continue;
       const icon = L.divIcon({
-        className: 'sortie-pin',
+        // Sortie entre célibataires : goutte bordée de rose.
+        className: sortie.is_celibataires ? 'sortie-pin celib' : 'sortie-pin',
         html: `<span class="pin"><span class="pin-icon">${escapeHtml(sortie.themes?.icon ?? '📍')}</span></span>`,
         iconSize: [36, 36],
         iconAnchor: [18, 36],
       });
       const marker = L.marker([sortie.lat, sortie.lng], { icon, title: sortie.title });
-      marker.bindTooltip(sortie.title, { direction: 'top', offset: [0, -34] });
+      const title = escapeHtml(sortie.title);
+      const label = sortie.is_celibataires ? `💗 ${title}` : title;
+      marker.bindTooltip(label, { direction: 'top', offset: [0, -34] });
       marker.on('click', () => this.sortieClicked.emit(sortie));
       marker.addTo(this.layer!);
       points.push([sortie.lat, sortie.lng]);

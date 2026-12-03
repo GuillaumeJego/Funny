@@ -116,6 +116,8 @@ export const TABLES = [
       float('price', { default: 0 }),
       integer('max_participants'),
       bool('is_premium', { default: false }),
+      // Sortie entre célibataires : 1 par mois pour un non-abonné (functions/shared/celibataires.js).
+      bool('is_celibataires', { default: false }),
       str('image_url', 500),
       enumeration('image_source', ['default', 'custom'], { default: 'default' }),
       enumeration('status', ['draft', 'published', 'cancelled'], { default: 'published' }),
@@ -133,6 +135,7 @@ export const TABLES = [
     indexes: [
       { key: 'status_date', type: 'key', columns: ['status', 'date'] },
       { key: 'created_by', type: 'key', columns: ['created_by'] },
+      { key: 'celibataires_date', type: 'key', columns: ['is_celibataires', 'date'] },
     ],
   },
   {
@@ -149,6 +152,7 @@ export const TABLES = [
       datetime('date', { required: true }),
       str('image_url', 500),
       str('theme_custom', 40),
+      bool('is_celibataires', { default: false }),
     ],
     indexes: [{ key: 'date', type: 'key', columns: ['date'] }],
   },

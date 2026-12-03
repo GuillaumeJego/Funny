@@ -138,7 +138,13 @@ export class AppwriteClientService {
       });
       const response = JSON.parse(execution.responseBody || '{}');
       if (!response.ok) {
-        return { data: null, error: { message: response.error ?? 'Erreur du serveur.' } };
+        return {
+          data: null,
+          error: {
+            message: response.error ?? 'Erreur du serveur.',
+            ...(response.reason ? { reason: String(response.reason) } : {}),
+          },
+        };
       }
       return { data: response as T, error: null };
     } catch (error) {

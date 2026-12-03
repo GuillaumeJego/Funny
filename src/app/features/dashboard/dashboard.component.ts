@@ -23,6 +23,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { DrawerService } from '../../core/services/drawer.service';
 import { InscriptionService, InscriptionStatus } from '../../core/services/inscription.service';
+import { RepositoryError } from '../../core/repositories/repository.types';
 import { SortieWithRelations } from '../../core/models/sortie.model';
 import { SortieDrawerComponent } from '../sorties/sortie-drawer/sortie-drawer.component';
 import { isPremiumMember } from '../../core/utils/premium';
@@ -83,6 +84,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly userIsPremium = signal(false);
   readonly selectedSortie = signal<SortieWithRelations | null>(null);
   readonly drawerOpen = signal(false);
+  /** Refus du serveur à « Je participe », affiché dans la fiche. */
+  readonly joinError = signal<RepositoryError | null>(null);
   readonly inscriptionStatus = signal<InscriptionStatus>('none');
   readonly availableThemes = signal<ThemeOption[]>([]);
   readonly availableLocations = signal<string[]>([]);
@@ -163,6 +166,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   async openDrawer(sortie: SortieWithRelations) {
+    this.joinError.set(null);
     this.selectedSortie.set(sortie);
     this.drawerOpen.set(true);
     if (this.userId()) {
@@ -185,7 +189,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!this.userId()) return;
     // Un invité qui accepte avait déjà sa place comptée.
     const wasInvited = this.inscriptionStatus() === 'invited';
+    this.joinError.set(null);
     const { error, status } = await this.inscriptionService.rejoindre(this.userId(), sortieId);
+    if (error) this.joinError.set(error);
     if (!error && status) {
       this.inscriptionStatus.set(status);
       if (status === 'pending' && !wasInvited) {
@@ -231,7 +237,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         dateDebut: '',
         dateFin: '',
         prix: '',
-        premium: false,
+        celibataires: false,
       });
       this.closeDrawer();
     }
@@ -282,7 +288,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (filters.prix && s.locked) return false;
       if (filters.prix === 'gratuit' && s.price > 0) return false;
       if (filters.prix === 'payant' && s.price === 0) return false;
-      if (filters.premium && !s.is_premium) return false;
+      if (filters.celibataires && !s.is_celibataires) return false;
       return true;
     });
   });

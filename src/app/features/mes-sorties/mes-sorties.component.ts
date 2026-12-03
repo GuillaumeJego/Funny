@@ -143,7 +143,7 @@ export class MesSortiesComponent implements OnInit {
       if (!matchesPeriod(s.date, f, now)) return false;
       if (f.prix === 'gratuit' && s.price > 0) return false;
       if (f.prix === 'payant' && s.price === 0) return false;
-      if (f.premium && !s.is_premium) return false;
+      if (f.celibataires && !s.is_celibataires) return false;
       return true;
     });
   }

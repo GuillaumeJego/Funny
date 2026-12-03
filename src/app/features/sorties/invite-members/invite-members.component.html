@@ -110,7 +110,7 @@
         </div>
       } @else {
         @if (allTaken()) {
-          <p class="invite-note">✅ Tout le monde ici est déjà invité ou inscrit.</p>
+          <p class="invite-note">✅ Personne d'autre ne peut être invité ici.</p>
         }
         <ul class="people">
           @for (person of visible(); track person.id) {

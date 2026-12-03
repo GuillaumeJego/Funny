@@ -43,6 +43,9 @@ export class InviteMembersComponent implements OnInit {
    * à la publication (rien n'est envoyé d'ici).
    */
   readonly pickOnly = input(false);
+  /** Formulaire de création : sortie entre célibataires, et sa date (quota du mois). */
+  readonly celibataires = input(false);
+  readonly date = input<string | null>(null);
   /** Personnes déjà choisies dans le formulaire. */
   readonly initialSelection = input<InviteCandidate[]>([]);
   readonly closed = output<void>();
@@ -128,6 +131,7 @@ export class InviteMembersComponent implements OnInit {
     const { data, error } = await this.sortieService.getInviteCandidates(
       this.sortieId(),
       this.sortieId() ? null : this.places(),
+      this.sortieId() ? null : { celibataires: this.celibataires(), date: this.date() },
     );
     this.loading.set(false);
     if (error || !data) {
@@ -201,6 +205,8 @@ export class InviteMembersComponent implements OnInit {
         return 'Inscrit(e)';
       case 'waiting':
         return "En liste d'attente";
+      case 'limit':
+        return 'Sortie célibataires du mois déjà utilisée';
       default:
         return '';
     }

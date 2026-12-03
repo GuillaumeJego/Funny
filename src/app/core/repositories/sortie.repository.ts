@@ -1,4 +1,4 @@
-import { InviteCandidates, Sortie, SortieWithRelations } from '../models/sortie.model';
+import { InviteCandidates, InviteDraft, Sortie, SortieWithRelations } from '../models/sortie.model';
 import { RepositoryResult } from './repository.types';
 
 export abstract class SortieRepository {
@@ -24,11 +24,13 @@ export abstract class SortieRepository {
   abstract delete(id: string): Promise<RepositoryResult<null>>;
   /**
    * Amis et personnes rencontrées que l'organisateur abonné peut inviter. Sans `sortieId`
-   * (formulaire de création), pour une sortie à venir de `places` places.
+   * (formulaire de création), pour une sortie à venir de `places` places, entre célibataires
+   * ou non (`draft`).
    */
   abstract getInviteCandidates(
     sortieId: string | null,
     places?: number | null,
+    draft?: InviteDraft | null,
   ): Promise<RepositoryResult<InviteCandidates>>;
   /** Invite des membres ; le serveur revérifie tout et dit qui a été ignoré. */
   abstract invite(

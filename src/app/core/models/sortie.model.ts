@@ -11,6 +11,8 @@ export interface Sortie {
   price: number;
   max_participants?: number;
   is_premium: boolean;
+  /** Sortie entre célibataires : 1 par mois pour un non-abonné (vérifié par le serveur). */
+  is_celibataires?: boolean;
   image_url?: string;
   image_source: 'default' | 'custom';
   status: 'draft' | 'published' | 'cancelled';
@@ -52,13 +54,20 @@ export interface Inscription {
   created_at?: string;
 }
 
+/** Sortie pas encore créée (formulaire) : de quoi calculer qui peut être invité. */
+export interface InviteDraft {
+  celibataires: boolean;
+  date: string | null;
+}
+
 /** Un membre qu'on peut inviter, et ce qu'il est déjà pour la sortie. */
 export interface InviteCandidate {
   id: string;
   username: string;
   avatar_url: string | null;
   /** Déjà invité, inscrit ou en liste d'attente (ne peut plus être invité) ; null sinon. */
-  state: 'invited' | 'inscrit' | 'waiting' | null;
+  /** « limit » : sortie entre célibataires, et sa sortie du mois est déjà utilisée. */
+  state: 'invited' | 'inscrit' | 'waiting' | 'limit' | null;
 }
 
 /** Les deux listes de l'écran d'invitation, et les places encore libres (null : illimité). */

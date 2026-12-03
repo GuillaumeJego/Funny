@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Sortie, SortieWithRelations } from '../models/sortie.model';
+import { InviteDraft, Sortie, SortieWithRelations } from '../models/sortie.model';
 import { SortieRepository } from '../repositories/sortie.repository';
 import { StorageRepository } from '../repositories/storage.repository';
 import { InscriptionRepository } from '../repositories/inscription.repository';
@@ -111,8 +111,12 @@ export class SortieService {
   }
 
   // Écran d'invitation : amis et personnes rencontrées, puis l'envoi (le serveur revérifie)
-  async getInviteCandidates(sortieId: string | null, places: number | null = null) {
-    return await this.sorties.getInviteCandidates(sortieId, places);
+  async getInviteCandidates(
+    sortieId: string | null,
+    places: number | null = null,
+    draft: InviteDraft | null = null,
+  ) {
+    return await this.sorties.getInviteCandidates(sortieId, places, draft);
   }
 
   async invite(sortieId: string, userIds: string[]) {

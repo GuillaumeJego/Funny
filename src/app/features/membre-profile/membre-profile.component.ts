@@ -22,6 +22,7 @@ import {
 } from '../../core/components/navbar-filters/navbar-filters.component';
 import { SortieDrawerComponent } from '../sorties/sortie-drawer/sortie-drawer.component';
 import { Profile, relationshipLabel } from '../../core/models/profile.model';
+import { RepositoryError } from '../../core/repositories/repository.types';
 import { SortieWithRelations } from '../../core/models/sortie.model';
 import { InscriptionService, InscriptionStatus } from '../../core/services/inscription.service';
 import { FavoriService } from '../../core/services/favori.service';
@@ -95,6 +96,8 @@ export class MembreProfileComponent implements OnInit {
   readonly viewerRole = signal('user');
   readonly viewerIsPremium = signal(false);
   readonly viewerFavoris = signal<Set<string>>(new Set());
+  /** Refus du serveur à « Je participe », affiché dans la fiche. */
+  readonly joinError = signal<RepositoryError | null>(null);
   readonly inscriptionStatus = signal<InscriptionStatus>('none');
 
   tabs: { key: TabKey; label: string; icon: string }[] = [
@@ -203,7 +206,7 @@ export class MembreProfileComponent implements OnInit {
       if (withPeriod && !matchesPeriod(s.date, f, now)) return false;
       if (f.prix === 'gratuit' && s.price > 0) return false;
       if (f.prix === 'payant' && s.price === 0) return false;
-      if (f.premium && !s.is_premium) return false;
+      if (f.celibataires && !s.is_celibataires) return false;
       return true;
     });
   }
@@ -395,6 +398,7 @@ export class MembreProfileComponent implements OnInit {
   }
 
   async openDrawer(sortie: SortieWithRelations) {
+    this.joinError.set(null);
     this.selectedSortie.set(sortie);
     this.drawerOpen.set(true);
     this.inscriptionStatus.set(
@@ -422,10 +426,12 @@ export class MembreProfileComponent implements OnInit {
   }
 
   async onRejoindre(sortieId: string) {
+    this.joinError.set(null);
     const { error, status } = await this.inscriptionService.rejoindre(
       this.viewerUserId(),
       sortieId,
     );
+    if (error) this.joinError.set(error);
     if (!error && status) {
       this.inscriptionStatus.set(
         await this.inscriptionService.getInscriptionStatus(this.viewerUserId(), sortieId),

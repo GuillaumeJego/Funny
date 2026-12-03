@@ -45,6 +45,9 @@ export class AdminComponent implements OnInit {
   readonly heartLimit = signal(1);
   readonly heartDays = signal(30);
   readonly heartSaved = signal(false);
+  /** Sorties entre célibataires qu'un non-abonné peut organiser par mois (0 = aucune). */
+  readonly celibCreationMax = signal(1);
+  readonly celibSaved = signal(false);
   readonly currentUserRole = signal('');
   readonly currentUserId = signal('');
   readonly reports = signal<Report[]>([]);
@@ -76,14 +79,18 @@ export class AdminComponent implements OnInit {
     this.currentUserRole.set(profile.role ?? '');
     this.currentUserId.set(user.id);
 
-    const [setting, creationSetting, membres, reports, heartLimit, heartDays] = await Promise.all([
-      this.settingsService.get('profile_page_premium_only'),
-      this.settingsService.get('sortie_creation_access'),
-      this.profileService.getAllProfiles(),
-      this.moderationService.getOpenReports(),
-      this.settingsService.get('coeurs_par_periode'),
-      this.settingsService.get('coeurs_periode_jours'),
-    ]);
+    const [setting, creationSetting, membres, reports, heartLimit, heartDays, celibMax] =
+      await Promise.all([
+        this.settingsService.get('profile_page_premium_only'),
+        this.settingsService.get('sortie_creation_access'),
+        this.profileService.getAllProfiles(),
+        this.moderationService.getOpenReports(),
+        this.settingsService.get('coeurs_par_periode'),
+        this.settingsService.get('coeurs_periode_jours'),
+        this.settingsService.get('celibataires_creation_max'),
+      ]);
+    const celib = Number(celibMax);
+    if (celibMax != null && Number.isInteger(celib) && celib >= 0) this.celibCreationMax.set(celib);
     if (Number(heartLimit) > 0) this.heartLimit.set(Number(heartLimit));
     if (Number(heartDays) > 0) this.heartDays.set(Number(heartDays));
     this.reports.set(reports.data ?? []);
@@ -106,6 +113,15 @@ export class AdminComponent implements OnInit {
       this.settingsService.set('coeurs_periode_jours', cleanDays),
     ]);
     this.heartSaved.set(true);
+  }
+
+  /** Sorties entre célibataires : combien un non-abonné peut en organiser par mois. */
+  async saveCelibCreationMax(value: number) {
+    const clean = Math.min(1000, Math.max(0, Math.round(Number(value) || 0)));
+    this.celibCreationMax.set(clean);
+    this.celibSaved.set(false);
+    await this.settingsService.set('celibataires_creation_max', clean);
+    this.celibSaved.set(true);
   }
 
   async setSortieCreationAccess(value: 'all' | 'premium' | 'admin') {

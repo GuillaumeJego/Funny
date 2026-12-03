@@ -44,16 +44,16 @@
     <span class="filter-label">Gratuit</span>
   </div>
 
-  <!-- Premium : un clic active ou désactive -->
+  <!-- Célibataires : un clic active ou désactive -->
   <div
     appClickable
-    class="filter-item"
-    [class.active]="filters().premium"
-    [attr.aria-pressed]="!!filters().premium"
-    (click)="togglePremium()"
+    class="filter-item celib"
+    [class.active]="filters().celibataires"
+    [attr.aria-pressed]="!!filters().celibataires"
+    (click)="toggleCelibataires()"
   >
-    <span class="filter-icon">⭐</span>
-    <span class="filter-label">Premium</span>
+    <span class="filter-icon">💗</span>
+    <span class="filter-label">Célibataires</span>
   </div>
 
   <!-- Reset -->

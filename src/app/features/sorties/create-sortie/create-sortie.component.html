@@ -51,6 +51,8 @@
     [pickOnly]="true"
     [places]="places()"
     [initialSelection]="invitees()"
+    [celibataires]="!!sortie.is_celibataires"
+    [date]="draftDate()"
     [sortieTitle]="sortie.title ?? ''"
     (picked)="invitees.set($event)"
     (closed)="pickerOpen.set(false)"
@@ -289,6 +291,38 @@
       </div>
     }
 
+    <!-- Sortie entre célibataires : ouverte à tous, 1 par mois pour un non-abonné. -->
+    @if (!celibLocked()) {
+      <div class="formfield toggle-group celib" [class.on]="sortie.is_celibataires">
+        <label class="toggle">
+          <input
+            type="checkbox"
+            [(ngModel)]="sortie.is_celibataires"
+            aria-label="Sortie entre célibataires"
+          />
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-text">
+          💗 Sortie entre célibataires
+          @if (!isSubscriber()) {
+            <small
+              >Sans abonnement : {{ celibCreationMax() }} à organiser et 1 à rejoindre par
+              mois.</small
+            >
+          }
+        </span>
+      </div>
+    } @else {
+      <div class="formfield toggle-group disabled">
+        <label class="toggle">
+          <input type="checkbox" disabled aria-label="Sortie entre célibataires (option Premium)" />
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-text">💗 Sortie entre célibataires</span>
+        <button type="button" class="badge-premium" (click)="goToPremium()">Option Premium</button>
+      </div>
+    }
+
     @if (!editId() && isSubscriber()) {
       <!-- Abonné : choisir ses invités avant de publier -->
       <div class="formfield invite-box">
@@ -338,7 +372,14 @@
       <div class="success" role="status">{{ successMessage() }}</div>
     }
     @if (errorMessage()) {
-      <div class="error" role="alert">{{ errorMessage() }}</div>
+      <div class="error" role="alert">
+        {{ errorMessage() }}
+        @if (errorNeedsPremium()) {
+          <button type="button" class="btn-subscribe" (click)="goToPremium()">
+            Voir l'abonnement
+          </button>
+        }
+      </div>
     }
 
     <button class="btn-publish" type="button" (click)="onSubmit()" [disabled]="saving()">
