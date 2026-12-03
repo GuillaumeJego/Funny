@@ -8,6 +8,8 @@ export interface Profile {
   birthdate?: string;
   /** Catégories de notifications coupées (visible seulement par le membre lui-même). */
   notif_off?: string[];
+  /** Mode fantôme (développeur seulement) : ses visites de profil ne sont pas signalées. */
+  ghost_mode?: boolean;
   gender?: string;
   city?: string;
   smoking?: string;

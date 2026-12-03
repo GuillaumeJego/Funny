@@ -122,6 +122,18 @@ export class AppwriteProfileRepository extends ProfileRepository {
     });
   }
 
+  async setGhostMode(userId: string, enabled: boolean): Promise<RepositoryResult<null>> {
+    return attempt(async () => {
+      await this.appwrite.tables.updateRow({
+        databaseId: DB,
+        tableId: 'profiles_private',
+        rowId: userId,
+        data: { ghost_mode: enabled },
+      });
+      return null;
+    });
+  }
+
   async recordProfileVisit(memberId: string): Promise<void> {
     // Sans effet visible : une erreur ici ne doit jamais gêner le membre.
     await this.appwrite.run('social', 'profileVisit', { userId: memberId });
