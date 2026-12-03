@@ -118,6 +118,27 @@
           <p class="display-hint">Choisis le mode d'affichage de l'appli sur cet appareil.</p>
           <app-display-mode-picker />
         </section>
+        <!-- Mode fantôme : compte développeur seulement -->
+        @if (profile().role === 'developer') {
+          <section class="ghost-section">
+            <h2>👻 Mode fantôme</h2>
+            <label class="ghost-toggle">
+              <input
+                type="checkbox"
+                [checked]="ghostMode()"
+                [disabled]="ghostSaving()"
+                (change)="toggleGhostMode($any($event.target).checked)"
+              />
+              <span>
+                {{ ghostMode() ? 'Activé' : 'Désactivé' }} : quand il est activé, les membres ne
+                voient pas que tu as visité leur profil.
+              </span>
+            </label>
+            @if (ghostError()) {
+              <div class="error">{{ ghostError() }}</div>
+            }
+          </section>
+        }
         <!-- Abonnement -->
         <section class="subscription-section">
           <h2>Mon abonnement</h2>

@@ -344,3 +344,20 @@
     margin: 0 0 0.75rem;
   }
 }
+
+.ghost-section .ghost-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-size: 0.92rem;
+  line-height: 1.4;
+
+  input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+    accent-color: $primary;
+  }
+}

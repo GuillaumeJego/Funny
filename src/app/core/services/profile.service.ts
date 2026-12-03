@@ -43,6 +43,10 @@ export class ProfileService {
     return await this.profiles.setMutedNotifications(userId, categories);
   }
 
+  async setGhostMode(userId: string, enabled: boolean) {
+    return await this.profiles.setGhostMode(userId, enabled);
+  }
+
   /** Signale la visite du profil d'un autre membre ; une erreur n'est jamais gênante. */
   async recordProfileVisit(memberId: string) {
     try {

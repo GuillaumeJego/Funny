@@ -60,6 +60,10 @@ export class EditProfileComponent implements OnInit {
   readonly deletePassword = signal('');
   readonly deleting = signal(false);
   readonly deleteError = signal('');
+  /** Mode fantôme : seulement pour le compte développeur. */
+  readonly ghostMode = signal(false);
+  readonly ghostSaving = signal(false);
+  readonly ghostError = signal('');
 
   genderOptions = ['Homme', 'Femme', 'secret'];
   habitOptions = ['Pas du tout', 'Un peu', 'Beaucoup', 'secret'];
@@ -85,10 +89,24 @@ export class EditProfileComponent implements OnInit {
         this.subscriptionEndDate.set(new Date(data.subscription_end_date));
       }
       this.isPremium.set(isPremiumMember(data));
+      this.ghostMode.set(data.ghost_mode === true);
     }
     this.subscription.set((await this.billing.getSubscription(user.id)).data);
 
     this.loading.set(false);
+  }
+
+  /** Enregistré tout de suite, sans attendre « Sauvegarder ». */
+  async toggleGhostMode(enabled: boolean) {
+    this.ghostSaving.set(true);
+    this.ghostError.set('');
+    const { error } = await this.profileService.setGhostMode(this.userId(), enabled);
+    this.ghostSaving.set(false);
+    if (error) {
+      this.ghostError.set("Le mode fantôme n'a pas pu être modifié. Réessaie.");
+      return;
+    }
+    this.ghostMode.set(enabled);
   }
 
   onAvatarUpdated(url: string) {

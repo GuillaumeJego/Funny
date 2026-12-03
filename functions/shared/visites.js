@@ -24,6 +24,13 @@ async function blockedBetween(api, a, b) {
   return !!block;
 }
 
+/** Mode fantôme : réservé au développeur, qui l'active lui-même dans son profil. */
+async function isGhost(api, userId) {
+  const status = await api.getRow('member_status', userId);
+  if (status?.role !== 'developer') return false;
+  return (await api.getRow('profiles_private', userId))?.ghost_mode === true;
+}
+
 async function premiumOf(api, userId) {
   return isPremium(await api.getRow('member_status', userId));
 }
@@ -35,6 +42,7 @@ async function premiumOf(api, userId) {
  */
 export async function recordProfileVisit(api, { visitorId, visitedId, now = new Date() }) {
   if (!visitedId || visitedId === visitorId) return { recorded: false };
+  if (await isGhost(api, visitorId)) return { recorded: false };
   if (!(await api.getRow('profiles', visitedId))) return { recorded: false };
   if (await blockedBetween(api, visitorId, visitedId)) return { recorded: false };
 

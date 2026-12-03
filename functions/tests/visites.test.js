@@ -19,6 +19,7 @@ function visitsApi(extra = {}) {
     ],
     blocks: extra.blocks ?? [],
     profile_visits: extra.visits ?? [],
+    profiles_private: extra.private ?? [],
   });
 }
 
@@ -34,6 +35,29 @@ describe('visites de profil', () => {
     expect(notifs(api)[0].user_id).toBe('alice');
     expect(notifs(api)[0].actor_id).toBeUndefined();
     expect(notifs(api)[0].message).not.toContain('Zoé');
+  });
+
+  it('mode fantôme : le développeur passe sans laisser de trace, personne d’autre', async () => {
+    const api = visitsApi({
+      private: [
+        { $id: 'dev', ghost_mode: true },
+        { $id: 'zoe', ghost_mode: true },
+      ],
+    });
+    api.tables.get('member_status').push({ $id: 'dev', role: 'developer' });
+    api.tables.get('profiles').push({ $id: 'dev', username: 'Dev' });
+    expect(
+      (await recordProfileVisit(api, { visitorId: 'dev', visitedId: 'bob', now: NOW })).recorded,
+    ).toBe(false);
+    expect(visits(api)).toHaveLength(0);
+    expect(notifs(api)).toHaveLength(0);
+    // Un membre qui coche la case lui-même n'est pas fantôme.
+    await recordProfileVisit(api, { visitorId: 'zoe', visitedId: 'bob', now: NOW });
+    expect(visits(api)).toHaveLength(1);
+    // Mode désactivé : la visite du développeur compte de nouveau.
+    api.tables.get('profiles_private').find((r) => r.$id === 'dev').ghost_mode = false;
+    await recordProfileVisit(api, { visitorId: 'dev', visitedId: 'alice', now: NOW });
+    expect(visits(api)).toHaveLength(2);
   });
 
   it('donne le nom du visiteur à un membre Premium', async () => {

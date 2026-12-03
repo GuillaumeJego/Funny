@@ -14,6 +14,8 @@ export abstract class ProfileRepository {
     userId: string,
     categories: string[],
   ): Promise<RepositoryResult<null>>;
+  /** Mode fantôme du développeur (le serveur vérifie le rôle). */
+  abstract setGhostMode(userId: string, enabled: boolean): Promise<RepositoryResult<null>>;
   /** Signale au serveur que je regarde le profil de ce membre (sans effet visible). */
   abstract recordProfileVisit(memberId: string): Promise<void>;
   /** Qui a visité mon profil ces 30 derniers jours ; null si le serveur ne répond pas. */

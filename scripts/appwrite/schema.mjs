@@ -65,7 +65,14 @@ export const TABLES = [
     // terms_accepted_at : date d'acceptation des conditions (et de l'âge minimum) à l'inscription.
     // notif_off : catégories de notifications que le membre ne veut plus recevoir
     // (visites, amis, organisateur, inscrit, apres_sortie ; voir functions/shared/appwrite.js).
-    columns: [datetime('birthdate'), datetime('terms_accepted_at'), stringArray('notif_off', 20)],
+    // ghost_mode : mode fantôme du développeur (ses visites de profil ne sont pas enregistrées ;
+    // le serveur vérifie aussi le rôle, la case seule ne suffit pas).
+    columns: [
+      datetime('birthdate'),
+      datetime('terms_accepted_at'),
+      stringArray('notif_off', 20),
+      bool('ghost_mode', { default: false }),
+    ],
     indexes: [],
   },
   {

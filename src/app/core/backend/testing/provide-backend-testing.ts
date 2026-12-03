@@ -42,6 +42,7 @@ const fakeProfiles: ProfileRepository = {
   getMiniProfiles: async () => [],
   update: async () => ok,
   setMutedNotifications: async () => ({ data: null, error: null }),
+  setGhostMode: async () => ({ data: null, error: null }),
   recordProfileVisit: async () => {},
   getProfileVisits: async () => ({ premium: false, visits: [] }),
 };
