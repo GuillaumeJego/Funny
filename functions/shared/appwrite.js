@@ -7,14 +7,16 @@ export const DB = 'funny';
 
 /** Erreur renvoyée telle quelle au navigateur, avec un code HTTP. */
 export class HttpError extends Error {
-  constructor(status, message) {
+  /** `reason` : code lisible par l'appli pour réagir (ex. proposer l'abonnement). */
+  constructor(status, message, reason) {
     super(message);
     this.status = status;
+    this.reason = reason;
   }
 }
 
-export const fail = (status, message) => {
-  throw new HttpError(status, message);
+export const fail = (status, message, reason) => {
+  throw new HttpError(status, message, reason);
 };
 
 // Requêtes au format attendu par Appwrite (identique au SDK officiel).
@@ -248,6 +250,21 @@ export async function usernameOf(api, userId) {
   return profile?.username ?? 'Un membre';
 }
 
+/** Lignes dont `attribute` vaut l'une des valeurs (par paquets de 100, la limite d'Appwrite). */
+export async function listIn(api, table, attribute, values, queries = []) {
+  const rows = [];
+  const unique = [...new Set(values)];
+  for (let i = 0; i < unique.length; i += 100) {
+    rows.push(
+      ...(await api.listAllRows(table, [
+        Query.equal(attribute, unique.slice(i, i + 100)),
+        ...queries,
+      ])),
+    );
+  }
+  return rows;
+}
+
 export async function isAdmin(api, userId) {
   return api.isTeamMember('admins', userId);
 }
@@ -294,7 +311,12 @@ export function handler(actions, { onSchedule, unverified = [] } = {}) {
       const result = await action({ api, userId, input: body, log: logError });
       return res.json({ ok: true, ...result });
     } catch (err) {
-      if (err instanceof HttpError) return res.json({ ok: false, error: err.message }, err.status);
+      if (err instanceof HttpError) {
+        return res.json(
+          { ok: false, error: err.message, ...(err.reason ? { reason: err.reason } : {}) },
+          err.status,
+        );
+      }
       logError(err.stack ?? String(err));
       return res.json({ ok: false, error: 'Erreur du serveur.' }, 500);
     }

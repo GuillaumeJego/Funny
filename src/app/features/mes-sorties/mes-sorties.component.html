@@ -116,6 +116,7 @@
             appClickable
             class="sortie-card"
             [class.premium]="sortie.is_premium"
+            [class.celib]="sortie.is_celibataires"
             (click)="openDrawer(sortie)"
           >
             <div class="card-image">
@@ -129,6 +130,9 @@
               }
               @if (sortie.is_premium) {
                 <span class="badge-premium">⭐ Premium</span>
+              }
+              @if (sortie.is_celibataires) {
+                <span class="badge-celib">💗 Célibataires</span>
               }
               <span class="badge-theme">{{ sortie.themes?.icon }} {{ sortie.themes?.name }}</span>
               @if (activeTab() === 'attente') {
@@ -208,6 +212,7 @@
             appClickable
             class="list-card"
             [class.premium]="sortie.is_premium"
+            [class.celib]="sortie.is_celibataires"
             (click)="openDrawer(sortie)"
           >
             <div class="list-image">
@@ -224,6 +229,9 @@
               }}</span>
               @if (sortie.is_premium) {
                 <span class="badge-premium-list">⭐</span>
+              }
+              @if (sortie.is_celibataires) {
+                <span class="badge-celib-list" title="Sortie entre célibataires">💗</span>
               }
             </div>
             <div class="list-info">

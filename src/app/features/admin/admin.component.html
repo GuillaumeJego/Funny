@@ -179,6 +179,39 @@
         </label>
       </div>
     </section>
+    <!-- ── Sorties entre célibataires ── -->
+    <section class="section">
+      <h2 class="section-title">💗 Sorties entre célibataires</h2>
+      <p class="section-desc">
+        Combien de sorties entre célibataires un membre non abonné peut-il organiser par mois ? (0 =
+        réservé aux abonnés). Les abonnés et les admins n'ont pas de limite. Pour participer, un
+        non-abonné a droit à 1 sortie entre célibataires par mois.
+      </p>
+      <div class="heart-rules">
+        <label>
+          Sorties à organiser par mois
+          <input
+            #celibMax
+            type="number"
+            min="0"
+            max="1000"
+            step="1"
+            inputmode="numeric"
+            class="days-input"
+            [value]="celibCreationMax()"
+          />
+        </label>
+        <button type="button" class="heart-save" (click)="saveCelibCreationMax(+celibMax.value)">
+          Enregistrer
+        </button>
+      </div>
+      @if (celibSaved()) {
+        <p class="heart-saved">
+          ✓ Enregistré : {{ celibCreationMax() }} sortie(s) entre célibataires par mois pour un
+          non-abonné.
+        </p>
+      }
+    </section>
     <!-- ── Coups de cœur ── -->
     <section class="section">
       <h2 class="section-title">💘 Coups de cœur</h2>

@@ -88,6 +88,9 @@
                   @if (s.is_premium) {
                     <span class="badge-premium-img">⭐ Premium</span>
                   }
+                  @if (s.is_celibataires) {
+                    <span class="badge-celib-img">💗 Célibataires</span>
+                  }
                 </div>
                 <h2 class="sortie-title">{{ s.title }}</h2>
                 <div class="hero-location">
@@ -431,7 +434,20 @@
               </div>
             }
             <!-- Barre d'action en bas -->
-            <div class="action-bar" [class.with-invite]="inscriptionStatus() === 'invited'">
+            <div
+              class="action-bar"
+              [class.with-invite]="inscriptionStatus() === 'invited' || !!joinError()"
+            >
+              @if (joinError(); as err) {
+                <div class="join-error" role="alert">
+                  <span>{{ err.message }}</span>
+                  @if (err.reason === 'celibataires_quota') {
+                    <button type="button" class="btn-subscribe" (click)="goToPremium()">
+                      S'abonner
+                    </button>
+                  }
+                </div>
+              }
               <!-- Invitation : la place est gardée jusqu'à la réponse. -->
               @if (!isOrganizer() && inscriptionStatus() === 'invited') {
                 <div class="invite-banner">

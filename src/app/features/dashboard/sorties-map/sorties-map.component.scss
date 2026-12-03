@@ -29,6 +29,11 @@
   cursor: pointer;
 }
 
+:host ::ng-deep .sortie-pin.celib .pin {
+  border-color: $celib;
+  box-shadow: 0 2px 8px alpha($celib, 0.5);
+}
+
 :host ::ng-deep .sortie-pin .pin-icon {
   transform: rotate(45deg);
   font-size: 1.1rem;

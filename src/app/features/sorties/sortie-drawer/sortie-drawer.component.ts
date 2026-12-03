@@ -13,6 +13,7 @@ import {
 import { Router } from '@angular/router';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { SortieWithRelations } from '../../../core/models/sortie.model';
+import { RepositoryError } from '../../../core/repositories/repository.types';
 import { SortieService } from '../../../core/services/sortie.service';
 import { InscriptionStatus } from '../../../core/services/inscription.service';
 import { ClickableDirective } from '../../../core/directives/clickable.directive';
@@ -48,6 +49,8 @@ export class SortieDrawerComponent implements OnChanges {
   readonly inscriptionStatus = input<InscriptionStatus>('none');
   readonly currentUserId = input('');
   readonly userIsPremium = input(false);
+  /** Refus du serveur à « Je participe » (ex. limite mensuelle des sorties entre célibataires). */
+  readonly joinError = input<RepositoryError | null>(null);
   readonly closed = output<void>();
   readonly favoriToggled = output<string>();
   readonly rejoindreClicked = output<string>();

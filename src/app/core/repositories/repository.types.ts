@@ -2,6 +2,8 @@
 
 export interface RepositoryError {
   message: string;
+  /** Code renvoyé par le serveur pour réagir (ex. « celibataires_quota » : proposer l'abonnement). */
+  reason?: string;
 }
 
 export interface RepositoryResult<T> {

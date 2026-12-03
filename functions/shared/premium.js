@@ -1,6 +1,6 @@
 // Premium : qui fait partie de l'équipe « abonnes » (seule à lire les sorties Premium).
 
-import { Query } from './appwrite.js';
+import { Query, isAdmin } from './appwrite.js';
 
 /** Rôles qui ont toujours le Premium, sans date de fin. */
 const ALWAYS_PREMIUM = ['user_premium', 'admin', 'developer'];
@@ -9,6 +9,11 @@ export function isPremium(status) {
   if (!status) return false;
   if (ALWAYS_PREMIUM.includes(status.role)) return true;
   return !!status.subscription_end_date && new Date(status.subscription_end_date) > new Date();
+}
+
+/** Abonné (équipe « abonnes »), ou admin : mêmes droits que les abonnés. */
+export async function isSubscriber(api, userId) {
+  return (await api.isTeamMember('abonnes', userId)) || isAdmin(api, userId);
 }
 
 /** Met l'équipe « abonnes » en accord avec le rôle et la date de fin du Premium. */

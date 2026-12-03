@@ -70,6 +70,7 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
     price: 0,
     max_participants: undefined,
     is_premium: false,
+    is_celibataires: false,
     image_url: '',
     image_source: 'default',
     status: 'published',
@@ -111,6 +112,13 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
   readonly sentInvites = signal(0);
   /** L'organisateur est abonné : il peut inviter des membres, à toute sortie. */
   readonly isSubscriber = signal(false);
+  /**
+   * Sorties entre célibataires qu'un non-abonné peut organiser par mois (réglage des admins,
+   * 1 par défaut ; 0 = réservé aux abonnés). Le serveur revérifie.
+   */
+  readonly celibCreationMax = signal(1);
+  /** Le serveur a refusé pour une limite d'abonnement : on propose de s'abonner. */
+  readonly errorNeedsPremium = signal(false);
   /** Modification d'une sortie à venir : un organisateur abonné peut y inviter des membres. */
   readonly savedUpcoming = signal(false);
 
@@ -133,6 +141,8 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
     this.canCreatePremium.set(isPremiumMember(profile));
     this.isSubscriber.set(isPremiumMember(profile));
     if (!isPremiumMember(profile)) this.placesCap.set(CreateSortieComponent.FREE_PLACES);
+    const celibMax = Number(await this.settingsService.get('celibataires_creation_max'));
+    if (Number.isInteger(celibMax) && celibMax >= 0) this.celibCreationMax.set(celibMax);
     this.editId.set(this.route.snapshot.paramMap.get('id') ?? '');
     if (this.editId()) {
       const isAdmin = profile?.role === 'admin' || profile?.role === 'developer';
@@ -185,6 +195,7 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
       price: sortie.price,
       max_participants: sortie.max_participants ?? undefined,
       is_premium: sortie.is_premium,
+      is_celibataires: sortie.is_celibataires === true,
       image_url: sortie.image_url ?? '',
       image_source: sortie.image_source,
       lat: sortie.lat ?? null,
@@ -339,6 +350,7 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
 
   async onSubmit() {
     this.errorMessage.set('');
+    this.errorNeedsPremium.set(false);
     const missing = this.missingFields();
     if (missing.length) {
       this.errorMessage.set(`Il manque encore : ${missing.join(', ')}.`);
@@ -400,6 +412,7 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
           this.withUtcDate(),
         );
         if (error || !saved) {
+          this.errorNeedsPremium.set(error?.reason === 'celibataires_quota');
           this.errorMessage.set(error?.message ?? 'Erreur lors de la modification de la sortie.');
         } else {
           this.successMessage.set('Sortie modifiée !');
@@ -412,6 +425,7 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
           invites,
         );
         if (error || !newSortie) {
+          this.errorNeedsPremium.set(error?.reason === 'celibataires_quota');
           this.errorMessage.set(error?.message ?? 'Erreur lors de la création de la sortie.');
         } else {
           // « Ta sortie est publiée ! 🎉 » : voir la sortie, ou inviter tout de suite.
@@ -447,6 +461,20 @@ export class CreateSortieComponent implements OnInit, OnDestroy {
    */
   private withUtcDate(): Partial<Sortie> {
     return { ...this.sortie, date: new Date(this.sortie.date!).toISOString() };
+  }
+
+  /** Date de la sortie en heure universelle, pour l'écran d'invitation (null si pas encore choisie). */
+  draftDate(): string | null {
+    const date = this.sortie.date ? new Date(this.sortie.date) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
+  }
+
+  /**
+   * Case « Sortie entre célibataires » : grisée pour un non-abonné quand les admins l'ont
+   * réservée aux abonnés (0 par mois), sauf pour une sortie qui l'est déjà.
+   */
+  celibLocked(): boolean {
+    return !this.isSubscriber() && this.celibCreationMax() === 0 && !this.sortie.is_celibataires;
   }
 
   goToPremium() {

@@ -79,6 +79,8 @@ export function premiumPreview(sortie) {
     image_url: sortie.image_url || null,
     // Thème « Autre » : le nom écrit par l'organisateur.
     theme_custom: sortie.theme_custom || null,
+    // Badge « Célibataires » sur la carte floutée.
+    is_celibataires: sortie.is_celibataires === true,
   };
 }
 

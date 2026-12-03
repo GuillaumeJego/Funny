@@ -39,6 +39,15 @@ import { recordAffinity, sendAffinityQuestions } from './shared/affinites.js';
 import { sendReminders } from './shared/rappels.js';
 import { sendPresenceReminders, validatePresences } from './shared/presences.js';
 import { syncSortieChat } from './shared/conversations.js';
+import { isSubscriber } from './shared/premium.js';
+import {
+  QUOTA_MESSAGE,
+  QUOTA_REASON,
+  checkCelibCreation,
+  checkCelibQuota,
+  overCelibQuota,
+  parisMonth,
+} from './shared/celibataires.js';
 
 // Qui peut voir une sortie : voir sortieReaders (shared/invitations.js).
 // Personne ne peut la modifier directement : tout changement passe par ce serveur.
@@ -47,11 +56,6 @@ import { syncSortieChat } from './shared/conversations.js';
 async function checkTheme(api, data) {
   if (data.theme_id === OTHER_THEME) return;
   if (!(await api.getRow('themes', data.theme_id))) fail(400, 'Ce thème n’existe pas.');
-}
-
-/** Abonné, ou admin : places illimitées et sorties réservées aux abonnés. */
-async function isSubscriber(api, userId) {
-  return (await api.isTeamMember('abonnes', userId)) || isAdmin(api, userId);
 }
 
 /** L'image choisie est-elle une image du thème, ou une photo envoyée dans notre stockage ? */
@@ -108,6 +112,7 @@ async function create({ api, userId, input }) {
   if (data.is_premium && !subscriber)
     fail(403, 'Seuls les abonnés peuvent créer une sortie Premium.');
   checkPlaces({ places: data.max_participants, subscriber });
+  await checkCelibCreation(api, { sortie: data, organizerId: userId, subscriber });
   const invites = Array.isArray(input.invites) ? input.invites : [];
   // Toi + tes invités doivent tenir dans les places, avant même de créer la sortie.
   if (data.max_participants != null && invites.length + 1 > data.max_participants) {
@@ -159,6 +164,19 @@ async function update({ api, userId, input }) {
     previous: sortie.max_participants ?? null,
     subscriber,
   });
+  // Sortie entre célibataires : limite de création du mois pour un organisateur non abonné
+  // (vérifiée quand on coche la case, ou quand la sortie change de mois).
+  if (
+    data.is_celibataires &&
+    (!sortie.is_celibataires || parisMonth(sortie.date) !== parisMonth(data.date))
+  ) {
+    await checkCelibCreation(api, {
+      sortie: data,
+      organizerId: sortie.created_by,
+      subscriber,
+      excludeId: sortie.$id,
+    });
+  }
   await checkImage(api, data);
 
   const taken = await api.countRows('inscriptions', [
@@ -242,8 +260,15 @@ async function candidates({ api, userId, input }) {
   if (!input.sortieId) {
     await checkCanInvite(api, { created_by: userId }, userId);
     const places = Number.isInteger(input.places) && input.places > 0 ? input.places : null;
+    const date = typeof input.date === 'string' && !Number.isNaN(Date.parse(input.date));
     return inviteCandidates(api, {
-      sortie: { $id: null, max_participants: places },
+      sortie: {
+        $id: null,
+        max_participants: places,
+        // Sortie entre célibataires : on montre qui a déjà sa sortie du mois.
+        is_celibataires: input.celibataires === true && date,
+        date: date ? input.date : null,
+      },
       organizerId: userId,
     });
   }
@@ -271,6 +296,8 @@ async function join({ api, userId, input }) {
   if (blocked) fail(403, 'Impossible de rejoindre cette sortie.');
 
   if (existing && existing.status !== 'cancelled') return { status: existing.status };
+  // Sortie entre célibataires : une seule par mois pour un non-abonné.
+  await checkCelibQuota(api, { sortie, userId });
 
   const taken = await api.countRows('inscriptions', [
     Query.equal('sortie_id', sortie.$id),
@@ -285,6 +312,11 @@ async function join({ api, userId, input }) {
         user_id: userId,
         status,
       });
+  // Deux inscriptions envoyées au même moment ne doivent pas dépasser le quota du mois.
+  if (await overCelibQuota(api, { sortie, userId, inscriptionId: inscription.$id })) {
+    await api.updateRow('inscriptions', inscription.$id, { status: 'cancelled' });
+    fail(403, QUOTA_MESSAGE, QUOTA_REASON);
+  }
   // Deux inscriptions au même moment ne doivent pas dépasser le nombre de places.
   if (status === 'pending') status = await confirmPlace(api, sortie, inscription.$id);
   // Un inscrit rejoint la discussion de groupe (la liste d'attente, non).

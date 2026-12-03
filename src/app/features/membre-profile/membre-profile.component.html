@@ -467,6 +467,7 @@
               appClickable
               class="sortie-card"
               [class.premium]="sortie.is_premium"
+              [class.celib]="sortie.is_celibataires"
               (click)="openDrawer(sortie)"
               style="cursor: pointer"
             >
@@ -481,6 +482,9 @@
                 }
                 @if (sortie.is_premium) {
                   <span class="badge-premium">⭐ Premium</span>
+                }
+                @if (sortie.is_celibataires) {
+                  <span class="badge-celib">💗 Célibataires</span>
                 }
                 <span class="badge-theme">{{ sortie.themes?.icon }} {{ sortie.themes?.name }}</span>
                 <span class="badge-prix-grid" [class.gratuit]="sortie.price === 0">{{
@@ -521,6 +525,7 @@
               appClickable
               class="list-card"
               [class.premium]="sortie.is_premium"
+              [class.celib]="sortie.is_celibataires"
               (click)="openDrawer(sortie)"
               style="cursor: pointer"
             >
@@ -536,6 +541,9 @@
                 }}</span>
                 @if (sortie.is_premium) {
                   <span class="badge-premium-list">⭐</span>
+                }
+                @if (sortie.is_celibataires) {
+                  <span class="badge-celib-list" title="Sortie entre célibataires">💗</span>
                 }
               </div>
               <div class="list-info">
@@ -618,6 +626,7 @@
   [userRole]="viewerRole()"
   [isFavori]="isFavori(selectedSortie()?.id ?? '')"
   [inscriptionStatus]="inscriptionStatus()"
+  [joinError]="joinError()"
   [currentUserId]="viewerUserId()"
   [userIsPremium]="viewerIsPremium()"
   (closed)="closeDrawer()"

@@ -1,6 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Models, Query } from 'appwrite';
-import { InviteCandidates, Sortie, SortieWithRelations } from '../../models/sortie.model';
+import {
+  InviteCandidates,
+  InviteDraft,
+  Sortie,
+  SortieWithRelations,
+} from '../../models/sortie.model';
 import { Theme } from '../../models/theme.model';
 import { RepositoryResult } from '../../repositories/repository.types';
 import { SortieRepository } from '../../repositories/sortie.repository';
@@ -96,11 +101,16 @@ export class AppwriteSortieRepository extends SortieRepository {
   async getInviteCandidates(
     sortieId: string | null,
     places: number | null = null,
+    draft: InviteDraft | null = null,
   ): Promise<RepositoryResult<InviteCandidates>> {
     const { data, error } = await this.appwrite.run<InviteCandidates>(
       'sorties',
       'inviteCandidates',
-      { sortieId, places },
+      {
+        sortieId,
+        places,
+        ...(draft ? { celibataires: draft.celibataires, date: draft.date } : {}),
+      },
     );
     return {
       data: data

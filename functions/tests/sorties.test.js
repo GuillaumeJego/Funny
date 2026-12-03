@@ -175,13 +175,14 @@ describe('aperçu des sorties Premium', () => {
     image_url: '',
   };
 
-  it("ne garde que le titre, le thème, la date et l'image", () => {
+  it("ne garde que le titre, le thème, la date, l'image et le badge Célibataires", () => {
     expect(premiumPreview(premium)).toEqual({
       title: valid.title,
       theme_id: valid.theme_id,
       date: valid.date,
       image_url: null,
       theme_custom: null,
+      is_celibataires: false,
     });
   });
 
