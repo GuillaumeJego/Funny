@@ -51,6 +51,19 @@ export class AppwriteProfileRepository extends ProfileRepository {
     });
   }
 
+  async countMembers(): Promise<number> {
+    try {
+      const page = await this.appwrite.tables.listRows({
+        databaseId: DB,
+        tableId: 'profiles',
+        queries: [Query.limit(1)],
+      });
+      return page.total;
+    } catch {
+      return 0;
+    }
+  }
+
   async getAll(): Promise<RepositoryResult<Profile[]>> {
     return attempt(async () => {
       // Les fiches de modération ne sont lisibles que par les admins (et chacun pour la sienne).

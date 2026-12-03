@@ -55,6 +55,12 @@ export const routes: Routes = [
     title: "Conditions d'utilisation · OZY",
   },
   {
+    path: 'esprit-ozy',
+    loadComponent: () =>
+      import('./features/esprit-ozy/esprit-ozy.component').then((m) => m.EspritOzyComponent),
+    title: "L'esprit OZY",
+  },
+  {
     path: 'aide',
     loadComponent: () => import('./features/legal/aide.component').then((m) => m.AideComponent),
     title: 'Aide · OZY',

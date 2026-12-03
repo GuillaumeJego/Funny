@@ -90,6 +90,11 @@ export class ProfileService {
     return await this.profiles.getAll();
   }
 
+  /** Nombre de membres, affiché sur l'accueil. */
+  async countMembers(): Promise<number> {
+    return await this.profiles.countMembers();
+  }
+
   // Mettre à jour son propre profil : seuls les champs autorisés sont envoyés
   async updateMyProfile(userId: string, updates: Partial<Profile>) {
     const allowed: Partial<Profile> = {};

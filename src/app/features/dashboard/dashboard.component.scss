@@ -6,87 +6,316 @@
 
   .dashboard-content {
     padding: 1rem;
-    margin-top: 52px;
     max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
   }
 }
 
-// ─── Accueil ──────────────────────────────────────────────
-.intro {
-  margin: 0.5rem 0 1rem;
+// ─── Accueil OZY ──────────────────────────────────────────
+// Bandeau noir « Sortez. Rencontrez. Et plus si affinités. »
+.banner {
+  position: relative;
+  overflow: hidden;
+  margin: 0.25rem 0 1.4rem;
+  padding: 1.15rem 1.2rem 1.1rem;
+  border-radius: $border-radius-lg;
+  background: #101218;
+  color: #fff;
+  animation: fade-up 0.4s ease-out;
 
-  h1 {
-    font-size: 1.65rem;
+  .banner-title {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 0.7rem;
+    font-size: 1.35rem;
     font-weight: 800;
-    letter-spacing: -0.03em;
-    color: $text-dark;
-    margin: 0 0 0.2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+
+    span {
+      color: $accent;
+    }
   }
 
-  p {
-    color: $text-light;
-    margin: 0;
-  }
-
-  // Les trois slogans d'OZY.
-  .slogan {
+  .banner-link {
+    position: relative;
+    z-index: 1;
+    color: $accent;
+    font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Grande étoile discrète dans le coin, comme celle du logo.
+  .banner-star {
+    position: absolute;
+    right: -14px;
+    bottom: -26px;
+    width: 120px;
+    height: 120px;
+    fill: alpha($accent, 0.22);
+    pointer-events: none;
   }
 }
 
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: 1.1rem 1.1rem 1.2rem;
-  margin-bottom: 1.5rem;
-  border-radius: $border-radius-lg;
-  background: linear-gradient(135deg, #1b4fb8 0%, #16305e 60%, #152744 100%);
-  border: 1px solid alpha($primary, 0.35);
-  animation: fade-up 0.4s ease-out;
+.home-title {
+  margin: 0 0 0.3rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: $text-dark;
+}
 
-  // Petit halo jaune dans le coin
-  &::after {
-    content: '';
-    position: absolute;
-    right: -40px;
-    top: -40px;
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    background: radial-gradient(alpha($accent, 0.35), transparent 70%);
-    pointer-events: none;
+.home-stats {
+  margin: 0 0 0.9rem;
+  font-size: 0.8rem;
+  color: $text-light;
+}
+
+// Recherche : champ libre, puis ville et date
+.search-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  margin-bottom: 1rem;
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: 16px;
+
+  .search-input,
+  select {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 0.85rem;
+    border: none;
+    border-radius: 10px;
+    background: $bg-elevated;
+    color: $text-dark;
+    font: inherit;
+    font-size: 0.95rem;
   }
 
-  strong {
-    display: block;
-    font-size: 1.05rem;
+  .search-input::placeholder {
+    color: $text-light;
+  }
+
+  .search-selects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+}
+
+// Pastilles : Tout, Célibataires, thèmes
+.chips {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -1rem 1rem;
+  padding: 0 1rem 0.2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  background: $bg-white;
+  color: $text-dark;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+
+  &.active {
+    background: $text-dark;
+    border-color: $text-dark;
+    color: $bg-white;
+  }
+
+  &.chip-celib.active {
+    background: $celib;
+    border-color: $celib;
     color: #fff;
   }
+}
 
-  p {
-    margin: 0.3rem 0 0.9rem;
-    color: #d6e2ff;
-    font-size: 0.9rem;
-  }
+// Grandes cartes / Liste / Carte, et le bouton Filtres
+.view-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
 
-  .btn-hero {
-    display: inline-block;
-    padding: 0.6rem 1rem;
-    border-radius: 13px;
-    background: $accent;
-    color: $on-accent;
-    font-weight: 750;
-    font-size: 0.88rem;
-    text-decoration: none;
-    transition: background 0.2s;
+.view-toggle {
+  flex: 1;
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: $bg-elevated;
 
-    &:hover {
-      background: $accent-hover;
+  .toggle-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 38px;
+    padding: 0 0.4rem;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: $text-medium;
+    font: inherit;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &.active {
+      background: $bg-white;
+      color: $primary;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
   }
+}
+
+.btn-filters {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 46px;
+  padding: 0 0.95rem;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  background: $bg-white;
+  color: $text-dark;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &.active {
+    border-color: $primary;
+    color: $primary;
+  }
+
+  .filters-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: $primary;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+  }
+}
+
+// Panneau « Filtres » : gratuit, autour de moi, dates précises
+.more-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem;
+  margin-bottom: 1rem;
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  color: $text-dark;
+
+  .mf-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 40px;
+    cursor: pointer;
+
+    input {
+      width: 20px;
+      height: 20px;
+      accent-color: $primary;
+    }
+  }
+
+  .mf-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    > label,
+    .mf-label {
+      font-weight: 600;
+    }
+
+    select,
+    input[type='date'] {
+      min-height: 42px;
+      padding: 0 0.7rem;
+      border: 1px solid $border-color;
+      border-radius: 10px;
+      background: $bg-elevated;
+      color: $text-dark;
+      font: inherit;
+    }
+
+    small {
+      color: $text-light;
+    }
+
+    .mf-error {
+      color: $error-text;
+    }
+  }
+
+  .mf-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      color: $text-medium;
+    }
+  }
+
+  .mf-reset {
+    align-self: flex-start;
+    padding: 0.45rem 0.9rem;
+    border: none;
+    border-radius: 999px;
+    background: $bg-elevated;
+    color: $text-medium;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+}
+
+.results-count {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: $text-light;
 }
 
 @keyframes fade-up {
@@ -143,65 +372,6 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-// ─── Toolbar ──────────────────────────────────────────────
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-
-  .toolbar-title {
-    display: flex;
-    flex-direction: column;
-
-    h2 {
-      font-size: 1.15rem;
-      font-weight: 750;
-      color: $text-dark;
-      margin: 0;
-    }
-  }
-
-  .results-count {
-    font-size: 0.85rem;
-    color: $text-light;
-  }
-
-  .view-toggle {
-    display: flex;
-    gap: 0.25rem;
-    background: $bg-white;
-    border: 1px solid $border-color;
-    border-radius: $border-radius;
-    padding: 0.2rem;
-
-    .toggle-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: $text-light;
-      cursor: pointer;
-      transition:
-        background 0.15s,
-        color 0.15s;
-
-      &:hover {
-        background: $bg-light;
-        color: $text-dark;
-      }
-      &.active {
-        background: $primary;
-        color: #fff;
-      }
-    }
   }
 }
 
@@ -276,7 +446,7 @@
 
   .badge-premium {
     position: absolute;
-    top: 0.5rem;
+    bottom: 0.5rem;
     right: 0.5rem;
     background: linear-gradient(135deg, $accent, $accent-hover);
     color: #5a3e00;
@@ -293,13 +463,13 @@
     position: absolute;
     top: 0.6rem;
     left: 0.6rem;
-    background: rgba(8, 13, 24, 0.7);
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 650;
-    padding: 0.3rem 0.65rem;
-    border-radius: 20px;
-    backdrop-filter: blur(6px);
+    background: rgba(255, 255, 255, 0.94);
+    color: #151515;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   }
 
   .badge-prix-grid {
@@ -316,6 +486,34 @@
       background: $success;
     }
   }
+}
+
+// Cœur « J'aime » posé sur l'image, en haut à droite.
+.card-like {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #151515;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+// Date en capitales bleues au-dessus du titre.
+.card-date {
+  margin: 0 0 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $primary;
 }
 
 .card-body {
