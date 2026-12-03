@@ -1,7 +1,7 @@
-# Funny
+# OZY
 
 Application de sorties entre membres : on crée une sortie, on la rejoint (avec liste d'attente
-quand elle est complète), on discute entre amis et on peut s'abonner à Funny Premium.
+quand elle est complète), on discute entre amis et on peut s'abonner à OZY Premium.
 
 - Site : Angular 22 (`src/`), hébergé sur Vercel.
 - Données, comptes et fichiers : Appwrite, sur `https://appwrite.metanafr.fr`.

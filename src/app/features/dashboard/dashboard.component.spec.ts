@@ -63,4 +63,43 @@ describe('DashboardComponent', () => {
     component.onFiltersChanged({});
     expect(component.sortiesFiltrees()).toHaveLength(3);
   });
+
+  it('recherche, ville et pastilles de l’accueil se combinent', () => {
+    const future = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
+    const sortie = (id: string, extra: Partial<SortieWithRelations>) =>
+      ({
+        id,
+        title: id,
+        theme_id: 'bar',
+        date: future,
+        location: 'Rennes',
+        price: 0,
+        is_premium: false,
+        image_source: 'default',
+        status: 'published',
+        themes: { name: 'Apéro', icon: '🍹' },
+        profiles: null,
+        ...extra,
+      }) as SortieWithRelations;
+    component.sorties.set([
+      sortie('Apéro au port', { location: 'Quai Duguay-Trouin, Saint-Malo' }),
+      sortie('Balade en forêt', { theme_id: 'rando', themes: { name: 'Balade', icon: '🥾' } }),
+      sortie('Speed dating', { location: 'Place Sainte-Anne, Rennes', is_celibataires: true }),
+    ]);
+    // Sans accents ni majuscules, dans le titre ou le thème.
+    component.query.set('apero');
+    expect(component.sortiesFiltrees().map((s) => s.id)).toEqual(['Apéro au port', 'Speed dating']);
+    component.town.set('Saint-Malo');
+    expect(component.sortiesFiltrees().map((s) => s.id)).toEqual(['Apéro au port']);
+    component.resetAll();
+    component.setChip('celibataires');
+    expect(component.sortiesFiltrees().map((s) => s.id)).toEqual(['Speed dating']);
+    component.setChip('rando');
+    expect(component.sortiesFiltrees().map((s) => s.id)).toEqual(['Balade en forêt']);
+    component.setChip('');
+    component.setPeriod('past');
+    expect(component.sortiesFiltrees()).toHaveLength(0);
+    component.resetAll();
+    expect(component.sortiesFiltrees()).toHaveLength(3);
+  });
 });

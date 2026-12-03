@@ -11,12 +11,12 @@ import {
 import { ActivatedRoute, Router, RouterModule, NavigationStart } from '@angular/router';
 import { Subscription } from 'rxjs';
 import {
-  NavbarFiltersComponent,
   Filters,
   matchesPeriod,
   matchesPlace,
   ThemeOption,
 } from '../../core/components/navbar-filters/navbar-filters.component';
+import { inTown, townsOf } from '../../core/utils/towns';
 import { SortieService } from '../../core/services/sortie.service';
 import { FavoriService } from '../../core/services/favori.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -44,7 +44,6 @@ export interface SortieGroup {
     ProfileLinkDirective,
     ClickableDirective,
     RouterModule,
-    NavbarFiltersComponent,
     SortieDrawerComponent,
     SortiesMapComponent,
   ],
@@ -90,6 +89,42 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly availableThemes = signal<ThemeOption[]>([]);
   readonly availableLocations = signal<string[]>([]);
 
+  // ── Recherche de l'accueil ────────────────────────────────
+  /** « Une envie, une ville… » : cherche dans le titre, le lieu, le thème et la description. */
+  readonly query = signal('');
+  /** Ville choisie dans le menu (vide : toutes les villes). */
+  readonly town = signal('');
+  /** Menu des dates : '', today, weekend, week, month, past, ou custom (dates précises). */
+  readonly period = signal('');
+  /** Pastille choisie : '' (tout), 'celibataires' ou l'identifiant d'un thème. */
+  readonly chip = signal('');
+  /** Panneau « Filtres » déplié. */
+  readonly filtersOpen = signal(false);
+  /** « Autour de moi » : rayon en km (0 : partout). */
+  readonly radius = signal(0);
+  readonly locating = signal(false);
+  readonly locateError = signal(false);
+  readonly membersCount = signal(0);
+
+  /** Villes des sorties, pour le menu « Toutes les villes ». */
+  readonly towns = computed(() => townsOf(this.availableLocations()).map((t) => t.name));
+
+  /** Sorties à venir, pour « 20 sorties · 80 membres ». */
+  readonly upcomingCount = computed(() => {
+    const now = Date.now();
+    return this.sorties().filter((s) => new Date(s.date).getTime() >= now).length;
+  });
+
+  /** Filtres actifs dans le panneau « Filtres » (gratuit, autour de moi, dates précises). */
+  readonly moreFiltersCount = computed(() => {
+    const f = this.filters();
+    let n = 0;
+    if (f.prix === 'gratuit') n++;
+    if (f.autour) n++;
+    if (this.period() === 'custom') n++;
+    return n;
+  });
+
   ngOnDestroy() {
     this.routerSub?.unsubscribe();
     this.drawerSub?.unsubscribe();
@@ -114,6 +149,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.profileService.getMyProfile(user.id),
       ]);
       this.favorisIds.set(new Set(favoris));
+      this.profileService.countMembers().then((n) => this.membersCount.set(n));
       if (profile.data?.view_mode) this.viewMode.set(profile.data.view_mode);
       if (profile.data?.role) this.userRole.set(profile.data.role);
       this.userIsPremium.set(isPremiumMember(profile.data));
@@ -230,15 +266,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     if (!error) {
       this.sorties.set(this.sorties().filter((s) => s.id !== sortieId));
-      this.onFiltersChanged({
-        themeIds: [],
-        ou: '',
-        quickPeriod: '',
-        dateDebut: '',
-        dateFin: '',
-        prix: '',
-        celibataires: false,
-      });
       this.closeDrawer();
     }
   }
@@ -277,8 +304,104 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.filters.set(filters);
   }
 
+  private patchFilters(patch: Partial<Filters>) {
+    this.filters.update((f) => ({ ...f, ...patch }));
+  }
+
+  /** Pastilles : un thème, les sorties entre célibataires, ou tout. */
+  setChip(value: string) {
+    this.chip.set(value);
+    this.patchFilters({
+      themeIds: value && value !== 'celibataires' ? [value] : undefined,
+      celibataires: value === 'celibataires' || undefined,
+    });
+  }
+
+  /** Menu des dates : remplit la période correspondante (heure du téléphone). */
+  setPeriod(value: string) {
+    this.period.set(value);
+    const now = new Date();
+    const day = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const plus = (n: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+    let range: Partial<Filters> = {
+      dateDebut: undefined,
+      dateFin: undefined,
+      quickPeriod: undefined,
+    };
+    if (value === 'past') range = { ...range, quickPeriod: 'past' };
+    if (value === 'today') range = { ...range, dateDebut: day(now), dateFin: day(now) };
+    if (value === 'week') range = { ...range, dateDebut: day(now), dateFin: day(plus(6)) };
+    if (value === 'month') {
+      range = {
+        ...range,
+        dateDebut: day(now),
+        dateFin: day(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+      };
+    }
+    if (value === 'weekend') {
+      // Du samedi au dimanche qui viennent (aujourd'hui si on est déjà le week-end).
+      const weekday = now.getDay(); // 0 dimanche … 6 samedi
+      const start = weekday === 0 ? 0 : weekday === 6 ? 0 : 6 - weekday;
+      const end = weekday === 0 ? 0 : start + 1;
+      range = { ...range, dateDebut: day(plus(start)), dateFin: day(plus(end)) };
+    }
+    this.patchFilters(range);
+  }
+
+  /** Dates précises du panneau « Filtres ». */
+  setDates(debut: string, fin: string) {
+    this.period.set(debut || fin ? 'custom' : '');
+    this.patchFilters({
+      dateDebut: debut || undefined,
+      dateFin: fin || undefined,
+      quickPeriod: undefined,
+    });
+  }
+
+  setGratuit(on: boolean) {
+    this.patchFilters({ prix: on ? 'gratuit' : undefined });
+  }
+
+  /** « Autour de moi » : demande la position, puis garde les sorties dans le rayon. */
+  async setRadius(km: number) {
+    this.radius.set(km);
+    this.locateError.set(false);
+    if (!km) {
+      this.patchFilters({ autour: undefined, ou: undefined });
+      return;
+    }
+    const current = this.filters().autour;
+    if (current) {
+      this.patchFilters({ autour: { ...current, km } });
+      return;
+    }
+    this.locating.set(true);
+    const position = await locate();
+    this.locating.set(false);
+    if (!position) {
+      this.locateError.set(true);
+      this.radius.set(0);
+      return;
+    }
+    this.patchFilters({ autour: { km, ...position }, ou: undefined });
+  }
+
+  /** Efface la recherche et tous les filtres. */
+  resetAll() {
+    this.query.set('');
+    this.town.set('');
+    this.period.set('');
+    this.chip.set('');
+    this.radius.set(0);
+    this.locateError.set(false);
+    this.filters.set({});
+  }
+
   readonly sortiesFiltrees = computed<SortieWithRelations[]>(() => {
     const filters = this.filters();
+    const town = this.town();
+    const query = normalize(this.query().trim());
     const now = new Date();
     return this.sorties().filter((s) => {
       if (filters.themeIds?.length && !filters.themeIds.includes(s.theme_id ?? '')) return false;
@@ -289,6 +412,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (filters.prix === 'gratuit' && s.price > 0) return false;
       if (filters.prix === 'payant' && s.price === 0) return false;
       if (filters.celibataires && !s.is_celibataires) return false;
+      if (town && !inTown(s.location, town)) return false;
+      if (query && !normalize(searchText(s)).includes(query)) return false;
       return true;
     });
   });
@@ -324,6 +449,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return new Date(dateStr).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
 
+  /** Date des grandes cartes : « MERCREDI 18 NOVEMBRE · 19:00 » (mise en capitales par le style). */
+  formatDateCarte(dateStr: string): string {
+    const d = new Date(dateStr);
+    const jour = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return `${jour} · ${this.formatHeure(dateStr)}`;
+  }
+
   formatDateCourte(dateStr: string): string {
     const d = new Date(dateStr);
     const j = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -342,4 +474,31 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .join(' ');
     return `${label} - ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
   }
+}
+
+/** Sans accents ni majuscules : « Apéro » se trouve en tapant « apero ». */
+function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+/** Ce que la recherche « Une envie, une ville… » parcourt pour une sortie. */
+function searchText(s: SortieWithRelations): string {
+  return [s.title, s.location, s.themes?.name, s.theme_custom, s.description]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** Position du téléphone (null si refusée ou indisponible). */
+function locate(): Promise<{ lat: number; lng: number } | null> {
+  if (!('geolocation' in navigator)) return Promise.resolve(null);
+  return new Promise((resolve) =>
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    ),
+  );
 }

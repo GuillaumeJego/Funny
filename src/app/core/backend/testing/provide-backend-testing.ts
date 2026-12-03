@@ -38,6 +38,7 @@ const fakeAuth: AuthRepository = {
 const fakeProfiles: ProfileRepository = {
   getById: async () => ok,
   getAll: async () => empty,
+  countMembers: async () => 0,
   getMiniProfiles: async () => [],
   update: async () => ok,
   setMutedNotifications: async () => ({ data: null, error: null }),

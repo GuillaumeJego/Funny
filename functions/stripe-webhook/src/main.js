@@ -18,7 +18,7 @@ const SUBSCRIPTION_OF = {
 };
 
 export default async ({ req, res, log, error: logError }) => {
-  if (req.method !== 'POST') return res.text('Funny : webhook Stripe.', 200);
+  if (req.method !== 'POST') return res.text('OZY : webhook Stripe.', 200);
   const payload = req.bodyText ?? '';
   if (
     !verifySignature(payload, req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET)

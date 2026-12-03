@@ -1,0 +1,41 @@
+<div class="esprit">
+  <button type="button" class="btn-back" (click)="back()">← Retour</button>
+
+  <section class="esprit-hero">
+    <p class="esprit-kicker">L'esprit OZY</p>
+    <h1>Oser sortir, oser rencontrer, oser partager.</h1>
+    <p>
+      OZY vient du verbe « oser ». Parce que les meilleurs moments commencent souvent par un petit
+      pas : proposer une sortie, dire oui à une invitation, aller vers quelqu'un de nouveau.
+    </p>
+    <svg class="esprit-star" viewBox="0 0 100 100" aria-hidden="true">
+      <path
+        d="M50 0 C55 35 65 45 100 50 C65 55 55 65 50 100 C45 65 35 55 0 50 C35 45 45 35 50 0 Z"
+      />
+    </svg>
+  </section>
+
+  <section class="esprit-slogans">
+    @for (s of slogans; track s.title) {
+      <article class="slogan-card">
+        <span class="slogan-icon" aria-hidden="true">{{ s.icon }}</span>
+        <h2>{{ s.title }}</h2>
+        <p>{{ s.text }}</p>
+      </article>
+    }
+  </section>
+
+  <section class="esprit-values">
+    <h2>Nos valeurs</h2>
+    <ul>
+      @for (v of values; track v) {
+        <li>{{ v }}</li>
+      }
+    </ul>
+  </section>
+
+  <div class="esprit-actions">
+    <a routerLink="/dashboard" class="btn-primary">Voir les sorties</a>
+    <a routerLink="/sorties/creer" class="btn-secondary">Organiser une sortie</a>
+  </div>
+</div>
