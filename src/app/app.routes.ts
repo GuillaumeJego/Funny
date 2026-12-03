@@ -17,7 +17,7 @@ export const routes: Routes = [
       import('./features/auth/verifier-email/verifier-email.component').then(
         (m) => m.VerifierEmailComponent,
       ),
-    title: 'Confirmation de l’adresse · Funny',
+    title: 'Confirmation de l’adresse · OZY',
   },
   {
     path: 'mot-de-passe-oublie',
@@ -25,7 +25,7 @@ export const routes: Routes = [
       import('./features/auth/mot-de-passe-oublie/mot-de-passe-oublie.component').then(
         (m) => m.MotDePasseOublieComponent,
       ),
-    title: 'Mot de passe oublié · Funny',
+    title: 'Mot de passe oublié · OZY',
   },
   {
     path: 'reinitialiser-mot-de-passe',
@@ -33,31 +33,31 @@ export const routes: Routes = [
       import('./features/auth/reinitialiser-mot-de-passe/reinitialiser-mot-de-passe.component').then(
         (m) => m.ReinitialiserMotDePasseComponent,
       ),
-    title: 'Nouveau mot de passe · Funny',
+    title: 'Nouveau mot de passe · OZY',
   },
   // Pages publiques, lisibles sans compte
   {
     path: 'mentions-legales',
     loadComponent: () =>
       import('./features/legal/mentions-legales.component').then((m) => m.MentionsLegalesComponent),
-    title: 'Mentions légales · Funny',
+    title: 'Mentions légales · OZY',
   },
   {
     path: 'confidentialite',
     loadComponent: () =>
       import('./features/legal/confidentialite.component').then((m) => m.ConfidentialiteComponent),
-    title: 'Confidentialité · Funny',
+    title: 'Confidentialité · OZY',
   },
   {
     path: 'conditions',
     loadComponent: () =>
       import('./features/legal/conditions.component').then((m) => m.ConditionsComponent),
-    title: "Conditions d'utilisation · Funny",
+    title: "Conditions d'utilisation · OZY",
   },
   {
     path: 'aide',
     loadComponent: () => import('./features/legal/aide.component').then((m) => m.AideComponent),
-    title: 'Aide · Funny',
+    title: 'Aide · OZY',
   },
   {
     path: 'dashboard',

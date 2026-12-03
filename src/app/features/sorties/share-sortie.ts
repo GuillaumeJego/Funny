@@ -17,7 +17,7 @@ export async function shareSortie(
     try {
       await navigator.share({
         title: sortie.title,
-        text: `Rejoins-moi à « ${sortie.title} » sur Funny !`,
+        text: `Rejoins-moi à « ${sortie.title} » sur OZY !`,
         url,
       });
       return 'shared';

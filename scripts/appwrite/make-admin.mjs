@@ -33,7 +33,7 @@ const teams = new Teams(client);
 try {
   const { users: found } = await users.list({ queries: [Query.equal('email', email)] });
   if (found.length === 0)
-    throw new Error(`aucun membre avec l'email ${email}. Inscris-toi d'abord sur Funny.`);
+    throw new Error(`aucun membre avec l'email ${email}. Inscris-toi d'abord sur OZY.`);
   const userId = found[0].$id;
   await db.upsertRow({
     databaseId: 'funny',
@@ -48,9 +48,7 @@ try {
     });
     if (memberships.length === 0) await teams.createMembership({ teamId, roles: [], userId });
   }
-  console.log(
-    `${email} est maintenant ${role === 'developer' ? 'développeur' : 'admin'} de Funny.`,
-  );
+  console.log(`${email} est maintenant ${role === 'developer' ? 'développeur' : 'admin'} d'OZY.`);
 } catch (error) {
   console.error(`Erreur : ${error.message}`);
   process.exit(1);
