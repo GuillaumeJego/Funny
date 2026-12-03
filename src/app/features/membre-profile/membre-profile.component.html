@@ -123,7 +123,7 @@
       </div>
     }
     <!-- ── Compteurs ── -->
-    <div class="stat-tiles">
+    <div class="stat-tiles" [class.two]="!isOwnProfile()">
       <button type="button" class="stat-tile" (click)="openStat('sorties')">
         <span class="stat-value">{{ totalSorties() }}</span>
         <span class="stat-label">Sortie{{ totalSorties() > 1 ? 's' : '' }}</span>
@@ -132,10 +132,12 @@
         <span class="stat-value">{{ friends().length }}</span>
         <span class="stat-label">Ami{{ friends().length > 1 ? 's' : '' }}</span>
       </button>
-      <button type="button" class="stat-tile" (click)="openStat('favoris')">
-        <span class="stat-value">{{ sortiesLikees().length }}</span>
-        <span class="stat-label">Favori{{ sortiesLikees().length > 1 ? 's' : '' }}</span>
-      </button>
+      @if (isOwnProfile()) {
+        <button type="button" class="stat-tile" (click)="openStat('favoris')">
+          <span class="stat-value">{{ sortiesLikees().length }}</span>
+          <span class="stat-label">Favori{{ sortiesLikees().length > 1 ? 's' : '' }}</span>
+        </button>
+      }
     </div>
     <!-- ── Mon espace (mon propre profil) ── -->
     @if (isOwnProfile()) {
@@ -289,15 +291,6 @@
           <span>Ses amis</span>
           <span class="chevron" aria-hidden="true">›</span>
         </button>
-        <button type="button" class="space-item" (click)="openStat('favoris')">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"
-            />
-          </svg>
-          <span>Ses favoris</span>
-          <span class="chevron" aria-hidden="true">›</span>
-        </button>
         @if (friendshipStatus() === 'accepted') {
           <button
             type="button"
@@ -446,7 +439,7 @@
       </div>
       <!-- Tabs -->
       <div class="tabs">
-        @for (t of tabs; track t) {
+        @for (t of visibleTabs(); track t.key) {
           <button class="tab" [class.active]="activeTab() === t.key" (click)="activeTab.set(t.key)">
             {{ t.label }} <span class="count">{{ countFor(t.key) }}</span>
           </button>

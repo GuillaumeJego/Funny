@@ -368,7 +368,8 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   /** Enregistre au micro ; s'arrête tout seul au bout de 10 minutes. */
   async startRecording() {
-    if (this.recording() || this.sending()) return;
+    // Pas de vocal dans les discussions de groupe.
+    if (this.recording() || this.sending() || this.groupSortieId()) return;
     this.sendError.set('');
     const format = VOICE_FORMATS.find(
       (f) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(f.mime),

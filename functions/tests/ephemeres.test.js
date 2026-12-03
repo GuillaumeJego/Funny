@@ -90,6 +90,16 @@ describe('messages éphémères', () => {
     expect(await send('alice', 'c1')).not.toBeNull();
   });
 
+  it('pas de vocal dans une discussion de groupe, mais oui entre deux personnes', async () => {
+    const api = chatApi();
+    const voice = (conversationId) =>
+      errorOf(() =>
+        sendEphemeral(api, { userId: 'alice', conversationId, type: 'audio', mediaFileId: 'f1' }),
+      );
+    expect((await voice('s_x'))?.status).toBe(403);
+    expect(await voice('c1')).toBeNull();
+  });
+
   it('se voit une fois, puis se revoit seulement si l’expéditeur autorise', async () => {
     const api = chatApi();
     const { message } = await sendEphemeral(api, {
