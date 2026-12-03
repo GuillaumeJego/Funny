@@ -107,6 +107,10 @@ export class MembreProfileComponent implements OnInit {
     { key: 'likees', label: 'Likées', icon: '❤️' },
     { key: 'passees', label: 'Passées', icon: '🕰️' },
   ];
+  /** Les favoris ne se voient que sur son propre profil. */
+  readonly visibleTabs = computed(() =>
+    this.isOwnProfile() ? this.tabs : this.tabs.filter((t) => t.key !== 'likees'),
+  );
 
   async ngOnInit() {
     const targetId = this.route.snapshot.paramMap.get('id');

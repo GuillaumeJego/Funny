@@ -80,6 +80,9 @@ export async function sendEphemeral(api, { userId, conversationId, type, content
     }
   }
   const kind = ['text', 'image', 'video', 'audio'].includes(type) ? type : 'text';
+  if (kind === 'audio' && conversation.sortie_id) {
+    fail(403, 'Les messages vocaux ne sont pas disponibles dans les discussions de groupe.');
+  }
   const text = typeof content === 'string' ? content.trim() : '';
   let fileId = null;
   if (kind === 'text') {
